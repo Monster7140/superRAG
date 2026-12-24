@@ -367,6 +367,28 @@ def delete_chat(cid: int):
 _asks: dict[str, threading.Event] = {}
 
 
+class _Answer(StreamingResponse):
+    """Ends the work when the reader goes away. Otherwise a closed tab would block every later question."""
+
+    def __init__(self, events, stop):
+        super().__init__(events, media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
+        self.events, self.stop = events, stop
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self.stop.set()
+            threading.Thread(target=self._close, daemon=True).start()
+
+    def _close(self):
+        while True:
+            try:
+                return self.events.close()
+            except ValueError:  # still running: it stops at the next word
+                time.sleep(0.1)
+
+
 @app.post("/api/ask")
 def ask(question: str = Body(...), chat: int | None = Body(None), collections: list[int] | None = Body(None), token: str = Body("")):
     """Answer as a stream of JSON lines."""
@@ -391,7 +413,10 @@ def ask(question: str = Body(...), chat: int | None = Body(None), collections: l
             yield line({"type": "chat", "id": chat})
             if E.busy.locked():
                 yield line({"type": "status", "text": "Waiting for the previous answer"})
-            with E.busy:
+            while not E.busy.acquire(timeout=0.5):
+                if stop.is_set():
+                    return
+            try:
                 for ev in E.ask(question, collections, history, stop):
                     if ev["type"] == "text":
                         text = ev["text"] if ev.get("replace") else text + ev["text"]
@@ -401,6 +426,8 @@ def ask(question: str = Body(...), chat: int | None = Body(None), collections: l
                         done = ev
                         continue
                     yield line(ev)
+            finally:
+                E.busy.release()
             if done is None:  # stopped by the user
                 done = {"type": "done", "text": text.strip() or "Stopped.", "sources": srcs if text.strip() else [], "found": bool(text), "warnings": [], "stopped": True}
             done["seconds"] = round(time.time() - t0, 1)
@@ -421,7 +448,7 @@ def ask(question: str = Body(...), chat: int | None = Body(None), collections: l
         finally:
             _asks.pop(token, None)
 
-    return StreamingResponse(events(), media_type="application/x-ndjson", headers={"X-Accel-Buffering": "no"})
+    return _Answer(events(), stop)
 
 
 @app.post("/api/ask/stop")

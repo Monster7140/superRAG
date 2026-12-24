@@ -54,6 +54,32 @@ def test_answer_with_source(client, docs):
     assert client.get("/api/pairs").json()["items"][0]["answer"] == "It needs ISO VG 68 oil."
 
 
+def test_closed_tab_does_not_block_the_next_question(client, docs):
+    import threading
+
+    import httpx
+    import uvicorn
+
+    from superrag import server
+    llama.Models.reply = "word " * 40000 + "[1]"
+    web = uvicorn.Server(uvicorn.Config(server.app, host="127.0.0.1", port=0, log_level="error", lifespan="off"))
+    threading.Thread(target=web.run, daemon=True).start()
+    while not web.started:
+        time.sleep(0.02)
+    url = f"http://127.0.0.1:{web.servers[0].sockets[0].getsockname()[1]}/api/ask"
+    with httpx.stream("POST", url, json={"question": "Which oil does the HX-200 pump need?"}, trust_env=False) as r:
+        for line in r.iter_lines():
+            if '"text": "word' in line:
+                break
+        assert server.E.busy.locked()
+    for _ in range(60):
+        if not server.E.busy.locked():
+            break
+        time.sleep(0.05)
+    assert not server.E.busy.locked()
+    web.should_exit = True
+
+
 def test_refuses_what_the_documents_do_not_say(client, docs):
     llama.Models.reply = "Paris."
     done = ask(client, "Who painted the Mona Lisa?")[-1]
