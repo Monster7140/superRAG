@@ -1,1 +1,2 @@
-<RCC><qresource prefix="/"><file>style.qss</file><file>icon.png</file></qresource></RCC>
+<RCC><qresource prefix="/"><file>style.qss</file>
+        <file>down.png</file><file>icon.png</file></qresource></RCC>

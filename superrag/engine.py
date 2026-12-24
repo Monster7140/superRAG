@@ -210,7 +210,7 @@ class Engine:
         n = config.get("search.neighbors")
         floor = config.get("search.min_score")
         for h in hits:
-            if len(out) >= config.get("search.final_k") + bool(calc):
+            if len(out) >= (min(config.get("search.final_k"), 4) + 1 if calc else config.get("search.final_k")):
                 break
             if h["score"] < floor or h["seq"] in seen.get(h["doc_id"], ()):
                 continue

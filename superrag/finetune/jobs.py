@@ -327,8 +327,9 @@ class Jobs:
         if not partner:
             raise ValueError(f"The adapter for {base.name} needs the GGUF version of the same model in models/llm. Add it first.")
         rng = random.Random(5)
-        rows = [{"messages": data.messages(r, train, rng)} for r in train]
-        rows += [{"messages": data.messages(r, train, rng, absent=True)} for r in rng.sample(train, max(1, len(train) // 7))]
+        limit = config.get("train.max_seq")
+        rows = [{"messages": data.messages(r, train, rng, limit=limit)} for r in train]
+        rows += [{"messages": data.messages(r, train, rng, absent=True, limit=limit)} for r in rng.sample(train, max(1, len(train) // 7))]
         (folder / "train.jsonl").write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
         (folder / "train.json").write_text(json.dumps({
             "base": str(base), "rank": config.get("train.lora_rank"), "batch": config.get("train.batch"), "accum": config.get("train.grad_accum"),

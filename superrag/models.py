@@ -147,7 +147,7 @@ def auto_plan(hw: dict | None = None) -> dict:
     rr, fk, dk, eb = rows[max(k for k in rows if k <= t)]
     vals.update({"search.rerank_k": rr, "search.final_k": fk, "search.dense_k": dk, "search.keyword_k": dk, "index.embed_batch": eb})
     train = {  # llm batch, accumulation, max tokens, search batch
-        0: (1, 8, 512, 4), 6: (1, 8, 768, 8), 8: (1, 8, 1024, 12), 12: (1, 8, 1536, 16),
+        0: (1, 8, 1024, 4), 6: (1, 8, 1024, 8), 8: (1, 8, 1280, 12), 12: (1, 8, 1536, 16),
         16: (2, 4, 2048, 32), 24: (2, 4, 4096, 64), 48: (4, 2, 8192, 128)}
     b, ga, ms, sb = train[max(k for k in train if k <= t)]
     vals.update({"train.batch": b, "train.grad_accum": ga, "train.max_seq": ms, "train.search_batch": sb})

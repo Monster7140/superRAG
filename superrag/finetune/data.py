@@ -85,11 +85,14 @@ def load(store) -> tuple[list[dict], list[dict]]:
     return train, test
 
 
-def messages(row: dict, others: list[dict], rng: random.Random, absent=False) -> list[dict]:
+def messages(row: dict, others: list[dict], rng: random.Random, absent=False, limit=1536) -> list[dict]:
     """The same prompt that the app uses, so that the model practises the real task."""
     lang = LANGUAGE_NAMES.get(language(row["question"]), "the language of the question")
     picked = rng.sample(others, min(len(others), rng.randint(1, 3))) if others else []
     parts = [(p["context"], p["passage"]) for p in picked if p["passage"] and p["passage"] != row["passage"]]
+    room = limit * 0.85 - 330 - tokens(row["question"] + row["answer"]) - (0 if absent else tokens((row["context"] or "") * 2 + (row["passage"] or "")))
+    while parts and sum(tokens((c or "") * 2 + t) + 10 for c, t in parts) > room and len(parts) > absent:
+        parts.pop()  # fewer other passages, so that the example fits
     if not absent:
         parts.append((row["context"] or "", row["passage"] or ""))
     rng.shuffle(parts)
