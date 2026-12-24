@@ -257,7 +257,8 @@ def main():
         build_models(out, MANIFEST["finetune"])
     if out == REPO:
         shutil.rmtree(cache, ignore_errors=True)
-    print(f"\nDone. The folder {out} works without internet. Open SuperRAG.exe in it.")
+    ready = (out / "runtime" / "cpu").exists() and any((out / "models" / "llm").glob("*.gguf"))
+    print(f"\nDone: {out}\n" + ("This folder works without internet. Open SuperRAG.exe in it." if ready else "The models are still missing. Open Download-Models.bat in it, or add --parts runtime models."))
 
 
 if __name__ == "__main__":
