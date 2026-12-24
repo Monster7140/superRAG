@@ -3,6 +3,10 @@
   "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261215/cpython-3.11.18%2B20261215-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
   "sha256": "6d08094757f2f7a0dc7bd6f64bdbd4cab2210c4ba203344cd496b1d506c0379e"
  },
+ "torch": {
+  "url": "https://download.pytorch.org/whl/cu126/torch-2.14.1%2Bcu126-cp311-cp311-win_amd64.whl",
+  "sha256": "4cff57ddd28c8bdf8bf2fc473f149c1b5f0063b1a6bd57593288e0bf18459adb"
+ },
  "windows_only": [
   "colorama",
   "msvc-runtime==14.44.35112"
@@ -185,8 +189,5 @@
    "path": "llm/Qwen3.5-4B-UD-Q6_K_XL.gguf",
    "sha256": "87f58d94410b81429268d8389a3d686e6c6bffecf7852772720fbea059cbbb9d"
   }
- ],
- "wheels": {
-  "wheels-finetune/torch-2.14.1+cu126-cp311-cp311-win_amd64.whl": "4cff57ddd28c8bdf8bf2fc473f149c1b5f0063b1a6bd57593288e0bf18459adb"
- }
+ ]
 }

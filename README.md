@@ -16,21 +16,15 @@ SuperRAG reads PDFs, spreadsheets, Office files, web pages and pictures, searche
 
 ## Install on Windows
 
-You need Windows 10 or 11 (64 bit), 16 GB of memory and about 60 GB of free space while unpacking. An NVIDIA card with 6 GB or more is recommended. It also runs without one, but slowly.
+You need Windows 10 or 11 (64 bit), 16 GB of memory and about 45 GB of free space. An NVIDIA card with 6 GB or more is recommended. It also runs without one, but slowly.
 
-1. Put all downloaded `SuperRAG-*.zip` files and `Unpack.bat` into one folder.
-2. Open `Unpack.bat`. It unpacks everything into a `SuperRAG` folder and joins the large files.
-3. Open `SuperRAG\SuperRAG.exe` for the desktop app, or `SuperRAG\Start-Web.bat` for the web page (http://127.0.0.1:8765).
+1. Unzip the SuperRAG download.
+2. Open `Download-Models.bat` once, with internet. It fetches the models, the graphics card support and the fine-tuning parts from their official sites (about 26 GB), and checks them. If it is interrupted, open it again and it continues.
+3. Open `SuperRAG.exe` for the desktop app, or `Start-Web.bat` for the web page (http://127.0.0.1:8765).
 
-Python 3.11 and all packages are already inside, so nothing else has to be installed.
+After step 2 the folder needs no internet. You can also copy the finished folder to a computer that has never been online. Python 3.11 and all packages are already inside.
 
-To build the same folder from the official sources instead, on a computer with internet:
-
-```
-python scripts/make_package.py
-```
-
-It downloads about 27 GB and checks every large file. `--parts app models` leaves fine-tuning out.
+To build the whole folder yourself from this repository, run `python scripts/make_package.py` on any computer with internet.
 
 ### Use your own Python 3.11 instead
 
@@ -51,8 +45,6 @@ By hand, the first one is `py -3.11 -m pip install --no-index --find-links wheel
 3. Mark good answers as correct. They become training examples.
 
 ## Fine-tune
-
-Run `scripts\install-finetune.bat` once. It installs from the package, without internet.
 
 1. Press **Write examples**. Check the list, and correct or remove what is wrong. 200 or more examples give useful results.
 2. Press **Train search model**. This usually helps most, and it fits on a 12 GB card.

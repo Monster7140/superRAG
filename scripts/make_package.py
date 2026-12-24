@@ -2,9 +2,11 @@
 
 Run once on a computer with internet (Windows, Linux or macOS, any Python 3.9+ with pip):
 
-    python scripts/make_package.py                     app, models and fine-tuning
-    python scripts/make_package.py --parts app models  without fine-tuning
-    python scripts/make_package.py --check             verify an existing folder
+    python scripts/make_package.py                             everything
+    python scripts/make_package.py --parts app runtime models  without fine-tuning
+    python scripts/make_package.py --check                     verify an existing folder
+
+Inside the SuperRAG download, Download-Models.bat runs it to add the missing parts to that folder.
 
 The finished folder works without internet and can be copied to other computers.
 Downloads continue where they stopped, and every file is checked with SHA-256.
@@ -113,7 +115,9 @@ def build_app(out, cache):
     print("App files")
     for name in ("superrag", "scripts", "docs"):
         shutil.copytree(REPO / name, out / name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-    for name in ("README.md", "requirements.txt", "requirements-finetune.txt", "THIRD_PARTY.md", "Start-Web.bat", "Start-Desktop.bat"):
+    for name in ("llm", "embedding", "reranker", "ocr", "adapters", "finetune"):
+        (out / "models" / name).mkdir(parents=True, exist_ok=True)
+    for name in ("README.md", "requirements.txt", "requirements-finetune.txt", "THIRD_PARTY.md", "Start-Web.bat", "Start-Desktop.bat", "Download-Models.bat"):
         shutil.copy2(REPO / name, out / name)
     shutil.copy2(REPO / "desktop" / "bin" / "SuperRAG.exe", out / "SuperRAG.exe")
     for bat in [*out.glob("*.bat"), *(out / "scripts").glob("*.bat")]:  # Windows line ends, wherever this runs
@@ -140,6 +144,8 @@ def build_app(out, cache):
     if not (site / "fastapi").exists():
         pip("install", "-q", "--no-index", "--find-links", w, "--target", site, "--upgrade", *WIN, "-r", REPO / "requirements.txt", *MANIFEST["windows_only"])
 
+
+def build_runtime(out, cache):
     print("Model runner")
     for kind, files in MANIFEST["runtime"].items():
         dest = out / "runtime" / kind
@@ -147,7 +153,7 @@ def build_app(out, cache):
             for f in files:
                 unzip(fetch(f["url"], cache / Path(f["url"]).name, f["sha256"]), dest)
     # Microsoft C++ runtime files go next to each program, so that nothing has to be installed.
-    with zipfile.ZipFile(next(w.glob("msvc_runtime-*.whl"))) as z:
+    with zipfile.ZipFile(next((out / "wheels").glob("msvc_runtime-*.whl"))) as z:
         for i in z.namelist():
             if "/Scripts/" in i and i.endswith(".dll"):
                 for dest in [out / "python", *(out / "runtime" / k for k in MANIFEST["runtime"])]:
@@ -197,9 +203,13 @@ def characters(yml):
     return out
 
 
-def check(out):
+def torch_file():
+    return MANIFEST["torch"]["url"].split("/")[-1].replace("%2B", "+")
+
+
+def check(out, parts):
     bad = 0
-    for part in ("models", "finetune"):
+    for part in [p for p in ("models", "finetune") if p in parts]:
         for f in MANIFEST[part]:
             p = out / "models" / f["path"]
             if f.get("characters"):
@@ -207,7 +217,8 @@ def check(out):
             ok = p.exists() and (f.get("characters") or not f.get("sha256") or sha256(p) == f["sha256"])
             print(("ok       " if ok else "MISSING  " if not p.exists() else "DAMAGED  ") + str(p.relative_to(out)))
             bad += not ok
-    for p in ("SuperRAG.exe", "python/python.exe", "runtime/cuda/llama-server.exe", "runtime/cpu/llama-server.exe", "runtime/convert/convert_hf_to_gguf.py"):
+    for p in ("SuperRAG.exe", "python/python.exe", "runtime/cuda/llama-server.exe", "runtime/cpu/llama-server.exe",
+              *(["runtime/convert/convert_hf_to_gguf.py", "wheels-finetune/" + torch_file()] if "finetune" in parts else [])):
         ok = (out / p).exists()
         print(("ok       " if ok else "MISSING  ") + p)
         bad += not ok
@@ -217,27 +228,35 @@ def check(out):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=REPO.parent / "SuperRAG-offline")
-    ap.add_argument("--parts", nargs="+", choices=["app", "models", "finetune"], default=["app", "models", "finetune"])
+    ap.add_argument("--parts", nargs="+", choices=["app", "runtime", "models", "finetune"], default=["app", "runtime", "models", "finetune"])
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
     out = a.out.resolve()
     if a.check:
-        sys.exit(1 if check(out) else 0)
+        sys.exit(1 if check(out, a.parts) else 0)
     out.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(out).free / 1e9
-    need = sum({"app": 4, "models": 9, "finetune": 17}[p] for p in a.parts)
+    need = sum({"app": 1, "runtime": 3, "models": 9, "finetune": 17}[p] for p in a.parts)
     print(f"Building {out}\nAbout {need} GB of free space is needed at first use. {free:,.0f} GB is free.")
-    cache = out.parent / "SuperRAG-downloads"
+    cache = out / "downloads" if out == REPO else out.parent / "SuperRAG-downloads"
     cache.mkdir(parents=True, exist_ok=True)
     if "app" in a.parts:
+        if out == REPO:
+            raise SystemExit("Choose another folder with --out")
         build_app(out, cache)
+    if "runtime" in a.parts:
+        build_runtime(out, cache)
     if "models" in a.parts:
         print("Models")
         build_models(out, MANIFEST["models"])
     if "finetune" in a.parts:
         print("Fine-tuning packages and trainable models")
-        wheels(REPO / "requirements-finetune.txt", out / "wheels-finetune", out / "wheels")
+        w, torch = out / "wheels-finetune", MANIFEST["torch"]
+        fetch(torch["url"], w / torch_file(), torch["sha256"])  # 2.6 GB: pip cannot continue a broken download
+        wheels(HERE / "requirements-finetune-offline.txt", w, w)
         build_models(out, MANIFEST["finetune"])
+    if out == REPO:
+        shutil.rmtree(cache, ignore_errors=True)
     print(f"\nDone. The folder {out} works without internet. Open SuperRAG.exe in it.")
 
 
