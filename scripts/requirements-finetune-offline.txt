@@ -1,0 +1,11 @@
+# Extra packages for fine-tuning. CUDA 12.6 build of PyTorch: works with NVIDIA drivers from 2023 on.
+torch==2.14.1+cu126
+transformers==5.27.1
+peft==0.22.0
+accelerate==1.16.0
+safetensors
+bitsandbytes==0.51.0
+# converting tuned models to GGUF
+gguf==0.19.0
+sentencepiece
+protobuf

@@ -1,0 +1,42 @@
+# Suggested models for each size of graphics memory (GB). Edit freely: the app reads
+# this file when the Hardware page opens. "file" must match the name in models/<kind>.
+# All of these allow commercial use (Apache 2.0). Checked December 2026.
+tested: [Qwen3.5-9B-UD-Q5_K_XL.gguf, Qwen3-Embedding-0.6B-Q8_0.gguf]
+tiers:
+  - vram_gb: 0
+    note: No NVIDIA GPU, or 4 GB and less
+    llm: &q4b {file: Qwen3.5-4B-Q4_K_M.gguf, repo: unsloth/Qwen3.5-4B-GGUF, size_gb: 2.7}
+    embedding: &e06 {file: Qwen3-Embedding-0.6B-Q8_0.gguf, repo: Qwen/Qwen3-Embedding-0.6B-GGUF, size_gb: 0.6}
+    reranker: &rr {file: bge-reranker-v2-m3-Q8_0.gguf, repo: gpustack/bge-reranker-v2-m3-GGUF, size_gb: 0.6}
+  - vram_gb: 6
+    llm: *q4b
+    embedding: *e06
+    reranker: *rr
+  - vram_gb: 8
+    llm: {file: Qwen3.5-4B-UD-Q6_K_XL.gguf, repo: unsloth/Qwen3.5-4B-GGUF, size_gb: 4.2}
+    embedding: *e06
+    reranker: *rr
+  - vram_gb: 10
+    llm: {file: Qwen3.5-9B-Q4_K_M.gguf, repo: unsloth/Qwen3.5-9B-GGUF, size_gb: 5.7}
+    embedding: *e06
+    reranker: *rr
+  - vram_gb: 12
+    llm: {file: Qwen3.5-9B-UD-Q5_K_XL.gguf, repo: unsloth/Qwen3.5-9B-GGUF, size_gb: 6.7}
+    embedding: *e06
+    reranker: *rr
+  - vram_gb: 16
+    llm: {file: Qwen3.5-9B-Q8_0.gguf, repo: unsloth/Qwen3.5-9B-GGUF, size_gb: 9.5}
+    embedding: &e4 {file: Qwen3-Embedding-4B-Q4_K_M.gguf, repo: Qwen/Qwen3-Embedding-4B-GGUF, size_gb: 2.5}
+    reranker: *rr
+  - vram_gb: 24
+    llm: {file: Qwen3.8-27B-UD-Q4_K_S.gguf, repo: unsloth/Qwen3.8-27B-GGUF, size_gb: 15.4}
+    embedding: *e4
+    reranker: *rr
+  - vram_gb: 32
+    llm: {file: Qwen3.8-27B-UD-Q5_K_XL.gguf, repo: unsloth/Qwen3.8-27B-GGUF, size_gb: 21.0}
+    embedding: &e8 {file: Qwen3-Embedding-4B-Q8_0.gguf, repo: Qwen/Qwen3-Embedding-4B-GGUF, size_gb: 4.3}
+    reranker: *rr
+  - vram_gb: 48
+    llm: {file: Qwen3.8-27B-UD-Q8_K_XL.gguf, repo: unsloth/Qwen3.8-27B-GGUF, size_gb: 31.5}
+    embedding: *e8
+    reranker: *rr

@@ -1,0 +1,5 @@
+*.bat text eol=crlf
+*.sh text eol=lf
+*.exe binary
+*.png binary
+*.ico binary

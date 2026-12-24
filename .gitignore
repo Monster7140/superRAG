@@ -1,0 +1,14 @@
+/data/
+/runtime/
+/python/
+/wheels/
+/wheels-finetune/
+/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+/models/*/*
+!/models/*/.gitkeep
+*.gguf
+*.safetensors
+*.part

@@ -1,0 +1,15 @@
+--- a/src/corelib/io/qfilesystemengine_win.cpp	2026-12-24 22:04:05.796509167 +0000
++++ b/src/corelib/io/qfilesystemengine_win.cpp	2026-12-24 22:04:05.819155736 +0000
+@@ -631,10 +631,12 @@
+ } FILE_ID_128, *PFILE_ID_128;
+ #    endif // !(Q_CC_MINGW && FILE_SUPPORTS_INTEGRITY_STREAMS)
+ 
++#    if !defined(__MINGW64_VERSION_MAJOR) || _WIN32_WINNT < 0x0602
+ typedef struct _FILE_ID_INFO {
+     ULONGLONG VolumeSerialNumber;
+     FILE_ID_128 FileId;
+ } FILE_ID_INFO, *PFILE_ID_INFO;
++#    endif
+ #  endif // if defined (Q_CC_MINGW) || (defined(Q_CC_MSVC) && (_MSC_VER < 1700 || WINVER <= 0x0601))
+ 
+ // File ID for Windows up to version 7.
