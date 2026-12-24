@@ -50,10 +50,25 @@ SQL = """Write one SQLite SELECT statement that answers the question from these 
 - Match text loosely, with LIKE '%...%', unless an example value matches exactly.
 - For a total, count or average, use SUM, COUNT or AVG and return only the result, with the group names if there are groups. Never list the single rows of a total.
 - When the question asks for rows, or for the highest or lowest, also select the columns that identify them.
-- Dates are text such as '2024-03-15'.
+- Dates are text such as '2024-03-15'. For a period, write "column" BETWEEN '2024-01-01' AND '2024-06-30 23:59'.
+- For several values, write "column" IN (...). Put every OR in parentheses.
 - If the tables cannot answer the question, return an empty string.
 
 {schema}"""
+
+
+def mixed_or(sql: str) -> bool:
+    """True if AND and OR stand side by side without parentheses, which usually selects the wrong rows."""
+    s = re.sub(r"'(?:[^']|'')*'|\"[^\"]*\"", "x", sql)
+    s = re.sub(r"\bBETWEEN\s+\S+\s+AND\b", "x", s, flags=re.I)
+    while True:
+        level = re.findall(r"[^()]*", s)
+        if any(re.search(r"\bOR\b", part, re.I) and re.search(r"\bAND\b", part, re.I) for part in level):
+            return True
+        inner = re.sub(r"\([^()]*\)", "x", s)
+        if inner == s:
+            return False
+        s = inner
 
 
 class Engine:
@@ -147,6 +162,8 @@ class Engine:
             if not sql:
                 return None
             try:
+                if mixed_or(sql):
+                    raise sqlite3.OperationalError("AND and OR are mixed. Use IN or BETWEEN, or put the OR part in parentheses")
                 cols, rows = self.store.query_tables(sql, allowed)
                 empty = not rows or all(v is None for r in rows for v in r)
                 problem = "The query returned nothing. Check the filter values against the examples, and try LIKE." if empty else ""

@@ -5,7 +5,7 @@ import time
 import pytest
 
 from superrag import config, llama, models, paths
-from superrag.engine import check
+from superrag.engine import check, mixed_or
 
 from conftest import make_gguf
 
@@ -79,6 +79,13 @@ def test_queries_are_read_only(client, docs, sql):
     with pytest.raises(sqlite3.Error):
         server.E.store.query_tables(sql.format(t=t), {t})
     assert server.E.store.query_tables(f"SELECT COUNT(*) FROM {t}", {t})[1] == [(3,)]
+
+
+def test_unclear_conditions_are_sent_back():
+    assert mixed_or("SELECT SUM(a) FROM t WHERE r='N' AND d LIKE '1%' OR d LIKE '2%'")
+    assert mixed_or("SELECT * FROM (SELECT * FROM t WHERE a=1 OR b=2 AND c=3)")
+    assert not mixed_or("SELECT SUM(a) FROM t WHERE r='x AND y' AND (d LIKE '1%' OR d LIKE '2%')")
+    assert not mixed_or("SELECT a FROM t WHERE d BETWEEN '1' AND '2' OR d IN ('5')")
 
 
 def test_endless_query_is_stopped(client, docs):
