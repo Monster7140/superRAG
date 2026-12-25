@@ -97,3 +97,5 @@ python -m superrag
 ```
 
 The desktop app opens in Qt Creator with `desktop/SuperRAG.pro` (Qt 5.7 or a newer Qt 5, MinGW). `scripts/build-desktop-linux.sh` builds the single-file version. Licences of the parts: [THIRD_PARTY.md](THIRD_PARTY.md).
+
+To publish a new download, open **Actions**, choose **Build the download** and press **Run workflow**. It runs the tests, builds and checks the complete folder, and attaches the files to a release.

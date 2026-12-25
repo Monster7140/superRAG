@@ -1,6 +1,7 @@
-"""Packs a finished folder into numbered zip files of about 500 MB, for places with a file size limit.
+"""Packs a finished folder into numbered zip files, for places with a file size limit.
 
-    python scripts/make_parts.py ../SuperRAG-offline ../parts
+    python scripts/make_parts.py ../SuperRAG-offline ../parts          files of about 500 MB
+    python scripts/make_parts.py ../SuperRAG-offline ../parts 1950     files of up to 1950 MB
 
 Files that do not fit into one zip are cut into .part files. Unpack.bat, which this script
 writes next to the zip files, unpacks everything and joins them again.
@@ -12,7 +13,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-LIMIT = 515_000_000
+LIMIT = int(sys.argv[3] if len(sys.argv) > 3 else 515) * 1_000_000
 STORED = (".gguf", ".whl", ".onnx", ".safetensors")
 BLOCK = 1 << 22
 

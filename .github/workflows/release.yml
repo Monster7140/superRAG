@@ -1,0 +1,62 @@
+# Builds the complete Windows download and publishes it as a release.
+# It runs only when somebody presses "Run workflow" on the Actions page.
+name: Build the download
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version of the release
+        default: v1.0.0
+        required: true
+permissions:
+  contents: write
+concurrency: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Check the version
+        run: '[[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - name: Make room on the build machine
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get update -q && sudo apt-get install -y -q libarchive-tools
+          df -h .
+      - name: Run the tests
+        run: |
+          python -m venv ../test && ../test/bin/pip install -q -r requirements.txt pytest reportlab
+          ../test/bin/python -m pytest -q
+          rm -rf ../test
+      - name: Build the folder
+        run: python scripts/make_package.py --out ../full --parts app runtime models
+      - name: Check every file
+        run: python scripts/make_package.py --out ../full --check --parts runtime models
+      - name: Pack
+        run: |
+          rm -rf ../SuperRAG-downloads
+          python scripts/make_parts.py ../full ../parts 1950
+          rm -rf ../full
+      - name: Unpack again and check
+        run: |
+          mkdir ../unpacked && cd ../unpacked
+          for f in ../parts/SuperRAG-part-*.zip; do bsdtar -xf "$f"; done
+          python SuperRAG/scripts/join_parts.py
+          python SuperRAG/scripts/make_package.py --out SuperRAG --check --parts runtime models
+          cd .. && rm -rf unpacked
+          ls -l parts
+      - name: Publish
+        run: |
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release upload "$VERSION" ../parts/* --clobber
+          else
+            gh release create "$VERSION" ../parts/* --target "$GITHUB_SHA" --title "SuperRAG ${VERSION#v}" \
+              --notes "Download all files below except the source code into one folder, and open Unpack.bat. Windows 10 or 11, 64 bit."
+          fi
