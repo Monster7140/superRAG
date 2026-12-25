@@ -3,6 +3,9 @@
     python scripts/make_parts.py ../SuperRAG-offline ../parts          files of about 500 MB
     python scripts/make_parts.py ../SuperRAG-offline ../parts 1950     files of up to 1950 MB
 
+A web address as the fourth value also writes Get-SuperRAG.bat, a small file that downloads
+all parts from there and unpacks them.
+
 Files that do not fit into one zip are cut into .part files. Unpack.bat, which this script
 writes next to the zip files, unpacks everything and joins them again.
 """
@@ -38,6 +41,46 @@ SuperRAG\python\python.exe SuperRAG\scripts\join_parts.py
 if errorlevel 1 (pause & exit /b 1)
 echo Done. Open SuperRAG.exe in the SuperRAG folder. You can delete the zip files now.
 pause
+"""
+
+
+GET = r"""@echo off
+rem Downloads all parts of SuperRAG, then unpacks and checks them. Open it again to continue after a break.
+title Downloading SuperRAG
+cd /d "%~dp0"
+if not exist SuperRAG-download mkdir SuperRAG-download
+cd SuperRAG-download
+echo This downloads about @GB@ GB into %CD%
+echo Keep about 25 GB free on this drive.
+for %%f in (@FILES@) do call :get %%f
+for %%f in (@FILES@) do (
+  if not exist "%%f" goto broken
+)
+call Unpack.bat
+exit /b
+
+:get
+if exist "%1" exit /b 0
+set TRY=0
+:again
+echo.
+echo Downloading %1
+curl.exe -L --fail -C - -o "%1.tmp" "@URL@/%1"
+if not errorlevel 1 goto complete
+set /a TRY+=1
+if %TRY% GEQ 20 exit /b 1
+echo Connection lost. Continuing in 5 seconds.
+ping -n 6 127.0.0.1 >nul
+goto again
+:complete
+ren "%1.tmp" "%1"
+exit /b 0
+
+:broken
+echo.
+echo The download is not complete. Open this file again to continue where it stopped.
+pause
+exit /b 1
 """
 
 
@@ -104,6 +147,11 @@ def main():
     numbers = " ".join(f"{i:02d}" for i in range(1, parts.n + 1))
     bat = UNPACK.replace("@NUMBERS@", numbers).replace("@COUNT@", str(parts.n))
     (out / "Unpack.bat").write_bytes(bat.replace("\n", "\r\n").encode())
+    if len(sys.argv) > 4:
+        names = " ".join(["Unpack.bat"] + [f"SuperRAG-part-{i:02d}.zip" for i in range(1, parts.n + 1)])
+        gb = round(sum(p.stat().st_size for p in out.glob("SuperRAG-part-*.zip")) / 1e9)
+        get = GET.replace("@FILES@", names).replace("@URL@", sys.argv[4].rstrip("/")).replace("@GB@", str(gb))
+        (out / "Get-SuperRAG.bat").write_bytes(get.replace("\n", "\r\n").encode())
     print(f"{parts.n} files in {out}")
 
 

@@ -42,7 +42,7 @@ jobs:
       - name: Pack
         run: |
           rm -rf ../SuperRAG-downloads
-          python scripts/make_parts.py ../full ../parts 1950
+          python scripts/make_parts.py ../full ../parts 1950 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$VERSION"
           rm -rf ../full
       - name: Unpack again and check
         run: |
@@ -58,5 +58,5 @@ jobs:
             gh release upload "$VERSION" ../parts/* --clobber
           else
             gh release create "$VERSION" ../parts/* --target "$GITHUB_SHA" --title "SuperRAG ${VERSION#v}" \
-              --notes "Download all files below except the source code into one folder, and open Unpack.bat. Windows 10 or 11, 64 bit."
+              --notes "Download Get-SuperRAG.bat and open it. It fetches all parts, checks them and unpacks them. Or download all SuperRAG-part files and Unpack.bat by hand into one folder, and open Unpack.bat. Windows 10 or 11, 64 bit."
           fi
