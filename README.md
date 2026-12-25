@@ -18,19 +18,23 @@ SuperRAG reads PDFs, spreadsheets, Office files, web pages and pictures, searche
 
 You need Windows 10 or 11 (64 bit), 16 GB of memory and about 45 GB of free space. An NVIDIA card with 6 GB or more is recommended. It also runs without one, but slowly.
 
-**Complete download (numbered files, no internet needed afterwards)**
+**[Download SuperRAG for Windows](https://github.com/Monster7140/superRAG/releases/latest/download/Get-SuperRAG.bat)** (complete, about 9.5 GB, Windows 10 or 11, 64 bit)
 
-1. Put all `SuperRAG-part-*.zip` files and `Unpack.bat` into one folder.
-2. Open `Unpack.bat`. It unpacks everything, joins the large files and checks them.
-3. Open `SuperRAG.exe` in the new `SuperRAG` folder for the desktop app, or `Start-Web.bat` for the web page (http://127.0.0.1:8765).
+1. Save this small file on a drive with about 25 GB free, and open it. It downloads all parts, unpacks them and checks them. If the connection breaks, open it again and it continues.
+2. If Windows warns about an unknown publisher, choose **More info**, then **Run anyway**.
+3. Open `SuperRAG.exe` in `SuperRAG-download\SuperRAG` for the desktop app, or `Start-Web.bat` for the web page (http://127.0.0.1:8765).
 
-It holds the app, Python 3.11 with all packages, NVIDIA support, and the Qwen3.5-9B answer model with the search models. Only the fine-tuning parts are missing. To add them, open `Download-Models.bat` once with internet and choose 1 (about 17 GB).
+**By hand instead:** put these files into one folder and open `Unpack.bat`:
+[part 1](https://github.com/Monster7140/superRAG/releases/latest/download/SuperRAG-part-01.zip),
+[part 2](https://github.com/Monster7140/superRAG/releases/latest/download/SuperRAG-part-02.zip),
+[part 3](https://github.com/Monster7140/superRAG/releases/latest/download/SuperRAG-part-03.zip),
+[part 4](https://github.com/Monster7140/superRAG/releases/latest/download/SuperRAG-part-04.zip),
+[part 5](https://github.com/Monster7140/superRAG/releases/latest/download/SuperRAG-part-05.zip),
+[Unpack.bat](https://github.com/Monster7140/superRAG/releases/latest/download/Unpack.bat).
 
-**Small download (one zip)**
+The download holds the app, Python 3.11 with all packages, NVIDIA support, and the Qwen3.5-9B answer model with the search models. Only the fine-tuning parts are missing. To add them, open `Download-Models.bat` once with internet and choose 1 (about 17 GB).
 
-Unzip it and open `Download-Models.bat` once with internet. It fetches everything that is missing from the official sites and checks it. If it is interrupted, open it again and it continues.
-
-Either way, the finished folder works without internet, and you can copy it to a computer that has never been online.
+The finished folder works without internet, and you can copy it to a computer that has never been online.
 
 To build the whole folder yourself from this repository, run `python scripts/make_package.py` on any computer with internet.
 
