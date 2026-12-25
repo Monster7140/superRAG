@@ -113,7 +113,7 @@ def unzip(src, dest, strip=False):
 
 def build_app(out, cache):
     print("App files")
-    for name in ("superrag", "scripts", "docs"):
+    for name in ("superrag", "scripts", "docs", "licenses"):
         shutil.copytree(REPO / name, out / name, dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
     for name in ("llm", "embedding", "reranker", "ocr", "adapters", "finetune"):
         (out / "models" / name).mkdir(parents=True, exist_ok=True)

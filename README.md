@@ -18,11 +18,19 @@ SuperRAG reads PDFs, spreadsheets, Office files, web pages and pictures, searche
 
 You need Windows 10 or 11 (64 bit), 16 GB of memory and about 45 GB of free space. An NVIDIA card with 6 GB or more is recommended. It also runs without one, but slowly.
 
-1. Unzip the SuperRAG download.
-2. Open `Download-Models.bat` once, with internet. It fetches the models, the graphics card support and the fine-tuning parts from their official sites (about 26 GB), and checks them. If it is interrupted, open it again and it continues.
-3. Open `SuperRAG.exe` for the desktop app, or `Start-Web.bat` for the web page (http://127.0.0.1:8765).
+**Complete download (numbered files, no internet needed afterwards)**
 
-After step 2 the folder needs no internet. You can also copy the finished folder to a computer that has never been online. Python 3.11 and all packages are already inside.
+1. Put all `SuperRAG-part-*.zip` files and `Unpack.bat` into one folder.
+2. Open `Unpack.bat`. It unpacks everything, joins the large files and checks them.
+3. Open `SuperRAG.exe` in the new `SuperRAG` folder for the desktop app, or `Start-Web.bat` for the web page (http://127.0.0.1:8765).
+
+It holds the app, Python 3.11 with all packages, NVIDIA support, and the Qwen3.5-9B answer model with the search models. Only the fine-tuning parts are missing. To add them, open `Download-Models.bat` once with internet and choose 1 (about 17 GB).
+
+**Small download (one zip)**
+
+Unzip it and open `Download-Models.bat` once with internet. It fetches everything that is missing from the official sites and checks it. If it is interrupted, open it again and it continues.
+
+Either way, the finished folder works without internet, and you can copy it to a computer that has never been online.
 
 To build the whole folder yourself from this repository, run `python scripts/make_package.py` on any computer with internet.
 

@@ -16,4 +16,8 @@ The offline package contains these parts. Each one keeps its own licence.
 
 **Qt:** the source is at https://github.com/qt/qtbase/tree/v5.7.1, with the changes in `desktop/qt-5.7.1-new-mingw.patch`. The full source of the desktop app is in `desktop/`, so you can build it with another version of Qt. `scripts/build-desktop-linux.sh` shows every step.
 
-**kiwipiepy** (word forms for keyword search) is under LGPL 3 and installed as a separate, replaceable package.
+The licence texts are in `licenses/`, in `python/LICENSE.txt`, in `runtime/*/LICENSE-*` and inside each Python package.
+
+**NVIDIA files** (`cudart64_12.dll`, `cublas64_12.dll`, `cublasLt64_12.dll`) stay under the CUDA EULA: https://docs.nvidia.com/cuda/eula/index.html. They are only for use by this application on systems with NVIDIA graphics cards.
+
+**Microsoft files** (`msvcp140*.dll`, `vcruntime140*.dll` and related) are unmodified and stay under the Microsoft Visual Studio licence terms.

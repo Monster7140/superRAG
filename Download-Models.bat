@@ -5,10 +5,10 @@ cd /d "%~dp0"
 call scripts\find-python.bat
 if not defined PY (pause & exit /b 1)
 set PYTHONUTF8=1
-echo SuperRAG needs these parts once. Afterwards it works without internet.
+echo This downloads what is missing in this folder. Files that are already here are kept.
 echo.
-echo   1  Everything, with fine-tuning (about 26 GB)
-echo   2  Without fine-tuning (about 10 GB)
+echo   1  Everything, with fine-tuning (up to 26 GB)
+echo   2  Without fine-tuning (up to 10 GB)
 echo.
 set "WANT=1"
 set /p "WANT=Type 1 or 2 and press Enter: "
