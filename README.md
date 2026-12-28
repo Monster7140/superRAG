@@ -7,7 +7,7 @@ SuperRAG reads PDFs, spreadsheets, Office files, web pages and pictures, searche
 ## What it does
 
 - **Reads work files.** PDF (with tables, columns and scanned pages), Excel, CSV, Word, PowerPoint, OpenDocument, RTF, HTML, Markdown, text, JSON, XML, e-mail, code and pictures.
-- **Answers only from your documents.** Every statement names its source. If the documents do not contain the answer, it says so. Numbers that do not appear in the sources are marked.
+- **Answers only from your documents.** Every statement names its source, and a list of the source files stands below each answer. If the documents do not contain the answer, it says so. Numbers that do not appear in the sources are marked.
 - **Calculates over spreadsheets.** Totals, counts and averages come from a real query over all rows, not from a guess. The query is shown.
 - **Works in many languages.** The question and the documents can be in different languages.
 - **Adjusts to the computer.** It measures the graphics card and memory, chooses the best model that fits, and sets the rest. Every value can be changed on the Settings page.
@@ -31,6 +31,8 @@ You need Windows 10 or 11 (64 bit), 16 GB of memory and about 45 GB of free spac
 [part 4](https://github.com/Monster7140/superRAG/releases/latest/download/SuperRAG-part-04.zip),
 [part 5](https://github.com/Monster7140/superRAG/releases/latest/download/SuperRAG-part-05.zip),
 [Unpack.bat](https://github.com/Monster7140/superRAG/releases/latest/download/Unpack.bat).
+
+**Update an older copy:** close SuperRAG, unpack [SuperRAG-update.zip](https://github.com/Monster7140/superRAG/releases/latest/download/SuperRAG-update.zip) into the `SuperRAG` folder and replace the files. Your data, settings and models stay.
 
 The download holds the app, Python 3.11 with all packages, NVIDIA support, and the Qwen3.5-9B answer model with the search models. Only the fine-tuning parts are missing. To add them, open `Download-Models.bat` once with internet and choose 1 (about 17 GB).
 

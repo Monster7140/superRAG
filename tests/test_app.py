@@ -5,7 +5,7 @@ import time
 import pytest
 
 from superrag import config, llama, models, paths
-from superrag.engine import check, mixed_or
+from superrag.engine import check, mixed_or, source_files
 
 from conftest import make_gguf
 
@@ -50,6 +50,7 @@ def test_answer_with_source(client, docs):
     assert "".join(e["text"] for e in ev if e["type"] == "text").startswith("It needs")
     chat = client.get(f"/api/chats/{ev[0]['id']}").json()
     assert [m["role"] for m in chat] == ["user", "assistant"]
+    assert [f["name"] for f in done["files"]] == ["pump.txt"] and done["files"][0]["cited"] and chat[1]["files"] == done["files"]
     assert client.post(f"/api/messages/{done['id']}/feedback", json={"value": 1}).json()["example"]
     assert client.get("/api/pairs").json()["items"][0]["answer"] == "It needs ISO VG 68 oil."
 
@@ -83,10 +84,19 @@ def test_closed_tab_does_not_block_the_next_question(client, docs):
 def test_refuses_what_the_documents_do_not_say(client, docs):
     llama.Models.reply = "Paris."
     done = ask(client, "Who painted the Mona Lisa?")[-1]
-    assert not done["found"] and "do not contain" in done["text"]
+    assert not done["found"] and "do not contain" in done["text"] and done["files"] == []
     llama.Models.reply = "NOT_FOUND"
     ev = ask(client, "Which oil colour does the HX-200 pump have?")
     assert not ev[-1]["found"] and not any("NOT_FOUND" in e.get("text", "") for e in ev)
+
+
+def test_source_files_lists_each_file_once():
+    s = [{"n": n, "doc": d, "doc_id": i, "page": p, "place": f"page {p}"} for n, d, i, p in [(1, "a.pdf", 1, 3), (2, "b.pdf", 2, 1), (3, "a.pdf", 1, 7), (4, "c.pdf", 3, 1)]]
+    files = source_files("One [3]. Two [2][1]. Three [3].", s)
+    assert [(f["name"], f["page"], f["places"]) for f in files] == [("a.pdf", 7, ["page 7", "page 3"]), ("b.pdf", 1, ["page 1"])]
+    files = source_files("No citation.", s)
+    assert len(files) == 3 and not any(f["cited"] for f in files)
+    assert source_files("Not found.", []) == []
 
 
 def test_calculates_over_a_spreadsheet(client, docs):

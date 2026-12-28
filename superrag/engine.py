@@ -334,6 +334,19 @@ def _numbers(s: str) -> set[str]:
     return out
 
 
+def source_files(text: str, sources: list[dict]) -> list[dict]:
+    """The files behind an answer, each once, in the order of their first citation. Without citations: all files that were read."""
+    order = list(dict.fromkeys(int(n) for n in re.findall(r"\[(\d+)\]", text)))
+    by_n = {s["n"]: s for s in sources}
+    cited = [by_n[n] for n in order if n in by_n]
+    files: dict[int, dict] = {}
+    for s in cited or sources:
+        f = files.setdefault(s["doc_id"], {"doc_id": s["doc_id"], "name": s["doc"], "page": s["page"], "places": [], "cited": bool(cited)})
+        if s["place"] and s["place"] not in f["places"]:
+            f["places"].append(s["place"])
+    return list(files.values())
+
+
 def check(text: str, sources: list[dict], question: str) -> tuple[str, list[str]]:
     """Remove citations of sources that do not exist, and point out numbers that no source contains."""
     text = re.sub(r"\[(\d+(?:\s*,\s*\d+)+)\]", lambda m: "".join(f"[{x.strip()}]" for x in m[1].split(",")), text)

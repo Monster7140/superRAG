@@ -139,6 +139,9 @@ function drawLog() {
   } else log.replaceChildren(...ask.messages.map(drawMessage));
   drawSources(); log.scrollTop = log.scrollHeight;
 }
+const fileTitle = m => m.files[0].cited ? "Source files" : "Files searched";
+const filePlaces = f => f.places.slice(0, 4).join("; ") + (f.places.length > 4 ? ` and ${f.places.length - 4} more` : "");
+const withFiles = m => m.files?.length ? `${m.text}\n\n${fileTitle(m)}:\n` + m.files.map(f => `- ${f.name}` + (f.places.length ? ` (${filePlaces(f)})` : "")).join("\n") : m.text;
 function drawMessage(m) {
   if (m.role === "user") return h("div", { class: "q" }, m.text);
   const el = h("div", { class: "a" });
@@ -147,9 +150,12 @@ function drawMessage(m) {
   el.append(body);
   if (m.status) { el.append(h("div", { class: "status" }, m.status)); m.el = el; return el; }
   for (const w of m.warnings || []) el.append(h("div", { class: "note warn small" }, w));
+  if (m.files?.length) el.append(h("div", { class: "files" }, h("h3", {}, fileTitle(m)), h("ul", {}, m.files.map(f => h("li", {},
+    h("a", { href: `/api/documents/${f.doc_id}/file` + (f.page ? `#page=${f.page}` : ""), target: "_blank", rel: "noopener", title: "Open file" }, f.name),
+    f.places.length ? h("span", { class: "soft" }, " " + filePlaces(f)) : "")))));
   const acts = h("div", { class: "acts" });
-  if (m.sources?.length) acts.append(h("button", { class: "link", onclick: () => { ask.src = m; ask.on = 0; drawSources(); } }, plural(m.sources.length, "source")));
-  acts.append(h("button", { class: "link", onclick: run(async () => { await navigator.clipboard.writeText(m.text); toast("Answer copied"); }) }, "Copy"));
+  if (m.sources?.length) acts.append(h("button", { class: "link", onclick: () => { ask.src = m; ask.on = 0; drawSources(); } }, plural(m.sources.length, "passage")));
+  acts.append(h("button", { class: "link", onclick: run(async () => { await navigator.clipboard.writeText(withFiles(m)); toast("Answer copied"); }) }, "Copy"));
   if (m.id && m.found) {
     const rate = v => run(async () => {
       const r = await api(`/messages/${m.id}/feedback`, { value: m.feedback === v ? 0 : v }); m.feedback = m.feedback === v ? 0 : v; drawLog();

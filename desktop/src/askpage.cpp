@@ -15,6 +15,16 @@
 
 #include "ui.h"
 
+static QString fileTitle(const QJsonArray &files) {
+    return files.first().toObject()["cited"].toBool() ? QObject::tr("Source files") : QObject::tr("Files searched");
+}
+static QString filePlaces(const QJsonObject &file) {
+    QStringList all;
+    for (const QJsonValue &p : file["places"].toArray()) all << p.toString();
+    const QString s = QStringList(all.mid(0, 4)).join("; ");
+    return all.size() > 4 ? s + QObject::tr(" and %1 more").arg(all.size() - 4) : s;
+}
+
 AnswerView::AnswerView(QWidget *parent) : QTextBrowser(parent) {
     setOpenLinks(false);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -24,7 +34,10 @@ AnswerView::AnswerView(QWidget *parent) : QTextBrowser(parent) {
     document()->setDefaultStyleSheet("a{color:#0f5c4c;} p{margin:0 0 8px 0;} li{margin-bottom:3px;}");
 }
 void AnswerView::setMarkdown(const QString &text) {
-    setHtml(ui::markdown(text));
+    setContent(ui::markdown(text));
+}
+void AnswerView::setContent(const QString &html) {
+    setHtml(html);
     fit();
 }
 void AnswerView::fit() {
@@ -299,17 +312,40 @@ void AskPage::complete(Answer *a) {
         v->addWidget(n);
         n->show();
     }
+    const QJsonArray files = a->data["files"].toArray();
+    if (!files.isEmpty()) {
+        QString t = "<b>" + fileTitle(files).toHtmlEscaped() + "</b>";
+        for (const QJsonValue &x : files) {
+            const QJsonObject f = x.toObject();
+            const int page = f["page"].toInt();
+            const QString url = m_api->url(QString("/documents/%1/file").arg(f["doc_id"].toInt())).toString() + (page ? QString("#page=%1").arg(page) : QString());
+            const QString places = filePlaces(f);
+            t += "<br>&bull;&nbsp;<a style=\"color:#0f5c4c\" href=\"" + url.toHtmlEscaped() + "\">" + f["name"].toString().toHtmlEscaped() + "</a>";
+            if (!places.isEmpty()) t += " <span style=\"color:#5b6763\">" + places.toHtmlEscaped() + "</span>";
+        }
+        AnswerView *l = new AnswerView;
+        connect(l, &QTextBrowser::anchorClicked, this, [](const QUrl &u) { QDesktopServices::openUrl(u); });
+        v->addWidget(l);
+        l->setContent(t);
+    }
     QHBoxLayout *h = new QHBoxLayout;
     h->setSpacing(2);
     const int sources = a->data["sources"].toArray().size();
     if (sources) {
-        QPushButton *b = ui::button(ui::count(sources, "source"), "link");
+        QPushButton *b = ui::button(ui::count(sources, "passage"), "link");
         connect(b, &QPushButton::clicked, this, [this, a]() { showSources(a->data, 0); });
         h->addWidget(b);
     }
     QPushButton *copy = ui::button(tr("Copy"), "link");
     connect(copy, &QPushButton::clicked, this, [this, a]() {
-        QApplication::clipboard()->setText(a->text);
+        const QJsonArray files = a->data["files"].toArray();
+        QString t = a->text;
+        if (!files.isEmpty()) t += "\n\n" + fileTitle(files) + ":";
+        for (const QJsonValue &x : files) {
+            const QString places = filePlaces(x.toObject());
+            t += "\n- " + x.toObject()["name"].toString() + (places.isEmpty() ? QString() : " (" + places + ")");
+        }
+        QApplication::clipboard()->setText(t);
         emit say(tr("Answer copied"));
     });
     h->addWidget(copy);
@@ -351,6 +387,7 @@ void AskPage::complete(Answer *a) {
     }
     h->addStretch();
     v->addLayout(h);
+    v->addStretch(1);  // spare height goes below the buttons
 }
 
 void AskPage::rate(Answer *a, int value, const QString &correction) {

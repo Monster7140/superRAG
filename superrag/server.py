@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
 from . import __version__, config, hardware, models, paths
-from .engine import Engine
+from .engine import Engine, source_files
 from .finetune import data as ftdata
 from .finetune import jobs as ftjobs
 from .llama import ModelError
@@ -344,7 +344,10 @@ def chats():
 
 def _messages(cid: int) -> list[dict]:
     rows = E.store.all("SELECT * FROM messages WHERE chat_id=? ORDER BY id", (cid,))
-    return [dict({k: r[k] for k in ("id", "role", "text", "feedback", "created")}, **json.loads(r["extra"])) for r in rows]
+    out = [dict({k: r[k] for k in ("id", "role", "text", "feedback", "created")}, **json.loads(r["extra"])) for r in rows]
+    for m in out:
+        m["files"] = source_files(m["text"], m.get("sources", []))
+    return out
 
 
 @app.get("/api/chats/{cid}")
@@ -435,7 +438,7 @@ def ask(question: str = Body(...), chat: int | None = Body(None), collections: l
             done["id"] = st.run("INSERT INTO messages(chat_id,role,text,extra,created) VALUES(?,?,?,?,?)",
                                 (chat, "assistant", done["text"], json.dumps(extra, ensure_ascii=False), time.time()))
             st.run("UPDATE chats SET updated=? WHERE id=?", (time.time(), chat))
-            yield line(done)
+            yield line(dict(done, files=source_files(done["text"], done["sources"])))
         except ModelError as e:
             st.run("INSERT INTO messages(chat_id,role,text,extra,created) VALUES(?,?,?,?,?)", (chat, "assistant", str(e), '{"failed": true}', time.time()))
             yield line({"type": "error", "text": str(e)})

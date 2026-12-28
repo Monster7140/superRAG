@@ -6,7 +6,7 @@ on:
     inputs:
       version:
         description: Version of the release
-        default: v1.0.0
+        default: v1.1.0
         required: true
 permissions:
   contents: write
@@ -43,6 +43,7 @@ jobs:
         run: |
           rm -rf ../SuperRAG-downloads
           python scripts/make_parts.py ../full ../parts 1950 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$VERSION"
+          (cd ../full && zip -q -r ../parts/SuperRAG-update.zip SuperRAG.exe superrag scripts docs licenses *.md *.bat requirements*.txt)
           rm -rf ../full
       - name: Unpack again and check
         run: |
@@ -58,5 +59,5 @@ jobs:
             gh release upload "$VERSION" ../parts/* --clobber
           else
             gh release create "$VERSION" ../parts/* --target "$GITHUB_SHA" --title "SuperRAG ${VERSION#v}" \
-              --notes "Download Get-SuperRAG.bat and open it. It fetches all parts, checks them and unpacks them. Or download all SuperRAG-part files and Unpack.bat by hand into one folder, and open Unpack.bat. Windows 10 or 11, 64 bit."
+              --notes "Download Get-SuperRAG.bat and open it. It fetches all parts, checks them and unpacks them. Or download all SuperRAG-part files and Unpack.bat by hand into one folder, and open Unpack.bat. Windows 10 or 11, 64 bit. To update an older copy, close SuperRAG and unpack SuperRAG-update.zip over its folder. Your data and models stay."
           fi

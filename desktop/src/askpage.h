@@ -15,6 +15,7 @@ class AnswerView : public QTextBrowser {
 public:
     explicit AnswerView(QWidget *parent = nullptr);
     void setMarkdown(const QString &text);
+    void setContent(const QString &html);
 protected:
     void resizeEvent(QResizeEvent *e) override;
     void wheelEvent(QWheelEvent *e) override { e->ignore(); }

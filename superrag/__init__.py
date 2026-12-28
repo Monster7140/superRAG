@@ -1,5 +1,5 @@
 """SuperRAG: a fully offline question-answering system for your own documents."""
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 
 def _load_cpp_runtime():

@@ -105,6 +105,10 @@ td.name { overflow-wrap: anywhere; }
 .status::before { content: ""; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(1turn); } }
 @media (prefers-reduced-motion: reduce) { .status::before { animation: none; } }
+.files { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 9px; font-size: .9rem; }
+.files h3 { font-size: .86rem; margin: 0 0 4px; }
+.files ul { margin: 0; padding-left: 18px; }
+.files li { overflow-wrap: anywhere; margin-bottom: 2px; }
 .acts { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; color: var(--soft); font-size: .86rem; margin-top: 8px; }
 .acts .on { background: var(--tint); }
 .composer { padding: 8px 30px 20px; }
